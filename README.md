@@ -87,7 +87,7 @@ There are no secrets or credentials. Settings:
 | `SPELLING_COACH_DISABLED` | environment | unset; any value turns the hook off |
 | `SPELLING_COACH_DATA_DIR` | environment | the hook directory; moves `data.json` and its lock (used by `spelling-coach.js` only; the helper scripts always use the hook directory) |
 
-`data.json` is created on first run with defaults; edit its `config` block to tune. `data.json` and `custom-dictionary.txt` are gitignored. The ignore list is capped at the newest 2000 entries.
+`data.json` is created on first run with defaults; edit its `config` block to tune. `data.json` and `custom-dictionary.txt` are gitignored. The ignore list is capped at 2000 entries: the hook appends new entries and drops the oldest, but once `add-ignore.js` has rewritten the list in alphabetical order, the alphabetically first entries are dropped instead.
 
 ## Tests and CI
 
