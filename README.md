@@ -14,7 +14,7 @@ Language: plain Node.js (CommonJS, no npm dependencies, no `package.json`). Deve
 2. The script strips code blocks, file paths, URLs, CLI flags, camelCase and acronyms, then checks each remaining word against the bundled `words.txt` (a SCOWL word list; `/usr/share/dict/words` is the fallback) plus your ignore list and `custom-dictionary.txt`.
 3. An unknown word gets matched to the closest dictionary word within Levenshtein distance 2, so "infrustructure" and "infastructure" both count toward "infrastructure". Repeat variants are looked up from a cache.
 4. Counts are saved in `data.json`. When a word crosses the threshold, the hook prints JSON with a `systemMessage` (always shown in the terminal) and an `additionalContext` that tells Claude to write a mnemonic and run `save-hint.js` to store it.
-5. Later reminders reuse the saved mnemonic. If a mnemonic has been retired, the hook asks Claude for a new one, up to `maxMnemonics`.
+5. Later reminders reuse the saved mnemonic. The hook has a rotation path that asks Claude for a new style once every mnemonic is marked retired (up to `maxMnemonics`), but nothing marks one retired automatically (see Gotchas).
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,8 @@ No release process: copy the files into `~/.claude/hooks/spelling-coach/` as sho
 - 2026-03-27: hints moved to `systemMessage` plus a `SessionStart` hook, because `additionalContext` alone was not reliably visible. Without `session-init.sh` registered, Claude will not format hints as a block.
 - 2026-07-06: `ignoreList` capped at 2000 entries to bound `data.json` growth.
 - `data.json` has a `learned` flag and `stats.js` reports it, but nothing in the code currently sets it, so no word is auto-marked as learned.
-- Helper scripts (`save-hint.js`, `add-ignore.js`, `stats.js`) fail if `data.json` does not exist yet; use Claude Code once first.
+- `save-hint.js` and `add-ignore.js` fail if `data.json` does not exist yet; use Claude Code once first. `stats.js` just prints a "no data yet" message.
+- Mnemonic rotation is only reachable by hand: `save-hint.js` skips when an active mnemonic exists, and no code retires one, so a word is rotated only after you set `retired: true` on its mnemonic in `data.json`.
 
 ## Where to read more
 
